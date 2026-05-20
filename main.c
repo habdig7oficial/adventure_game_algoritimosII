@@ -11,6 +11,61 @@ Node *slice_after(Node *lst, int len){
   return slice;
 }
 
+typedef bool (*comparator)(Node *, Node *);
+Node *merge_sort(Node *lst, int len, comparator c){
+  if(len <= 1)
+    return lst;
+  printf("MERGE SORT: %d \n\n", len);
+  print_list(lst, item_printer);
+
+  Node *left = merge_sort(lst, len / 2, c);
+  Node *right = merge_sort(slice_after(lst, len), len / 2 + len % 2, c);
+
+  bool res = c(left, right);
+  Node *final = res ? left : right;
+  Node *bg = res ? left : right;
+  int i = len;
+  
+  if(res){
+    left = left -> next;
+    i--;
+  }
+  else
+    right = right -> next;
+
+  /*
+  printf("cmp: %s %f %f\n", c(left, right)? "right" : "left", ((Item *)left -> ptr_value) -> cost_benefit,  ((Item *)right -> ptr_value) -> cost_benefit);
+  print_list(left, item_printer);
+  printf("right begin-----\n");
+  print_list(right, item_printer);
+  printf("-----\n");*/
+
+  while(i > 0 && right != NULL){
+    res = c(left, right);
+    final -> next = (res && i > 0) ? left : right;
+
+    item_printer(left);
+    item_printer(right);
+    
+    final = final -> next;
+    if(res){
+      left = left -> next;
+      i--;
+    }
+    else
+      right = right -> next;
+  }
+  
+  return bg;
+}
+
+bool cmp(Node *l, Node *r){
+  Item *left = (Item *)l -> ptr_value;
+  Item *right = (Item *)r -> ptr_value;
+
+  return right -> cost_benefit > left -> cost_benefit;
+}
+
 void cost_benefit(Node *elements, int len){
   Node *items = elements;
 
@@ -24,12 +79,14 @@ void cost_benefit(Node *elements, int len){
     items = items -> next;
   }
 
+  merge_sort(elements, len, cmp);
   
+  /*
    printf("\n\n\nComplete: %d", len);
    print_list(elements, item_printer);
    printf("\n\n\nAfter: %d", len);
    print_list(slice_after(elements, len), item_printer);
-   printf("----\n");
+   printf("----\n");*/
 }
 
 double magic_rule(double limit, Level *lv){
