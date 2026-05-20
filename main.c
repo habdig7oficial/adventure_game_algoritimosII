@@ -11,6 +11,16 @@ Node *slice_after(Node *lst, int len){
   return slice;
 }
 
+Node *slice_before(Node *lst, int len){
+  Node *slice = lst;
+  for(int i = 0; i < len / 2; i++)
+    slice = slice -> next;
+
+  slice -> next = NULL;
+  
+  return lst;
+}
+
 typedef bool (*comparator)(Node *, Node *);
 Node *merge_sort(Node *lst, int len, comparator c){
   if(len <= 1)
@@ -18,45 +28,35 @@ Node *merge_sort(Node *lst, int len, comparator c){
   printf("MERGE SORT: %d \n\n", len);
   print_list(lst, item_printer);
 
-  Node *left = merge_sort(lst, len / 2, c);
   Node *right = merge_sort(slice_after(lst, len), len / 2 + len % 2, c);
-
-  bool res = c(left, right);
-  Node *final = res ? left : right;
-  Node *bg = res ? left : right;
-  int i = len;
+  Node *left = merge_sort(lst, len / 2, c);
   
-  if(res){
-    left = left -> next;
-    i--;
-  }
-  else
-    right = right -> next;
+  bool res = c(left, right);
 
-  /*
+
+  
   printf("cmp: %s %f %f\n", c(left, right)? "right" : "left", ((Item *)left -> ptr_value) -> cost_benefit,  ((Item *)right -> ptr_value) -> cost_benefit);
   print_list(left, item_printer);
   printf("right begin-----\n");
   print_list(right, item_printer);
-  printf("-----\n");*/
+  printf("-----\n");
 
-  while(i > 0 && right != NULL){
+  /*
+  while((i > 0 && left != NULL) && right != NULL){
     res = c(left, right);
-    final -> next = (res && i > 0) ? left : right;
-
-    item_printer(left);
-    item_printer(right);
-    
-    final = final -> next;
-    if(res){
+    if(res && i > 0){
+      final -> next = left;
       left = left -> next;
       i--;
     }
-    else
+    else{
+      final -> next= right;
       right = right -> next;
-  }
+    }
+    final = final -> next;
+    }*/
   
-  return bg;
+  return lst;
 }
 
 bool cmp(Node *l, Node *r){
