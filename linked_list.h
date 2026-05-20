@@ -68,3 +68,17 @@ void free_list(Node *list){
     free(old);
   }
 }
+
+typedef void (*destroyer)(void *);
+
+void free_nested(Node *list, destroyer destroy){
+  Node *node = list;
+  while(node != NULL){
+    destroy(node -> ptr_value);
+    free(node -> ptr_value);
+    Node *old = node;
+    node = node -> next;
+
+    free(old);
+  }
+}
