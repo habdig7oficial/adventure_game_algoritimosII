@@ -1,83 +1,61 @@
-#include "stdio.h"
 #include "stdlib.h"
 #include "string.h"
-#include "linked_list.h"
+#include "definitions.h"
 
-enum Type {
-  NORMAL = 0, 
-  MAGIC,
-  TECH, 
-  SURVIVAL
-};
 
-enum Rules {
-  DOUBLE_MAGIC = 0,
-  INT_TECH,
-  DECREASE_SURVIVAL,
-  TREE_BEST
-};
+void cost_benefit(Node *elements){
+  Node *items = elements;
 
-typedef struct {
-  char   *name;
-  double weight;
-  float  value;
-  enum Type type;
+  while(items != NULL){
+    ((Item *)items -> ptr_value) -> cost_benefit = ((Item *)items -> ptr_value) -> value / ((Item *)items -> ptr_value) -> weight;
+
+    printf("Cost Benefit %f = %f / %f\n", ((Item *)items -> ptr_value) -> cost_benefit, ((Item *)items -> ptr_value) -> value, ((Item *)items -> ptr_value) -> weight);
+    
+    items = items -> next;
+  }
+}
+
+double magic_rule(double limit, Level *lv){
+  Node *items = lv -> items;
+
+  while(items != NULL){
+
+    if(((Item *)items -> ptr_value) -> type == MAGIC)
+      ((Item *)items -> ptr_value) -> value *= 2;
+    
+    printf("DOUBLE VAL %f \n", ((Item *)items -> ptr_value) -> value);
+    
+    items = items -> next;
+  }
+
+  cost_benefit(lv -> items);
   
-} Item;
-
-
-typedef struct {
-  double capacity;
-  enum Rules rule;
-  Node *items;
-} Level;
-
-
-typedef double (*apply_rule)(int, Level *);
-
-struct Config {
-  char *path_in;
-  char *path_out;
-
-  FILE *file_in;
-  FILE *file_out;
-
-  apply_rule *rule_arr;
-
-  char *text;
-};
-
-
-void destroy_nested(void *value){
-  Level *inner_lst = (Level *)value;
-
-  printf("%f", inner_lst -> capacity);
-  free_list(inner_lst -> items);
-  
-  printf("destroy nested\n");
+  return 1;
 }
 
-void item_printer(Node *node){
-  if(node -> ptr_value != NULL){
-      Item *shortcut = ((Item *)node -> ptr_value);
-      printf("(Name: \"%s\" Weight: %f Value: %f Type: %d)\n", shortcut  -> name, shortcut  -> weight, shortcut  -> value, shortcut  -> type);
-    }
+double tech_rule(double limit, Level *lv){
+  cost_benefit(lv -> items);
 }
 
-double magic_rule(int weight, Level *lv){
+double survival_rule(double limit, Level *lv){
+  Node *items = lv -> items;
 
-}
+  while(items != NULL){
 
-double tech_rule(int weight, Level *lv){
+    if(((Item *)items -> ptr_value) -> type == SURVIVAL)
+      ((Item *)items -> ptr_value) -> value -= ((Item *)items -> ptr_value) -> value * 0.2;
+    
+    printf("SURVIVAL %f \n", ((Item *)items -> ptr_value) -> value);
+    
+    items = items -> next;
+  }
+
+    cost_benefit(lv -> items);
   
 }
 
-double survival_rule(int weight, Level *lv){
-  
-}
-
-double best_rule(int weight, Level *lv){
-  
+double best_rule(double limit, Level *lv){
+  cost_benefit(lv -> items);
 }
 
 
@@ -138,8 +116,10 @@ int main(int argc, char *argv[]){
        printf("==== CAPACITY ====");
     }
     else if(strcmp("FASE", line) == 0){
-      printf("==== FASE ====");
-
+      
+      printf("==== FASE %p ====");
+      if(levels)
+	config.rule_arr[((Level *) levels -> ptr_value) -> rule](2, ((Level *) levels -> ptr_value));
       Level *new_lv = (Level *) malloc(sizeof(Level));
       
       levels = prepend_ptr(levels, (void *)new_lv);
@@ -156,6 +136,7 @@ int main(int argc, char *argv[]){
 	 ((Level *)levels -> ptr_value) -> rule = DECREASE_SURVIVAL;
        else if(strcmp("TRES_MELHORES_VALOR_PESO", line) == 0)
 	 ((Level *)levels -> ptr_value) -> rule = TREE_BEST;
+
      }
     else if(strcmp("ITEM", line) == 0){
       printf("==== ITEM ====");
@@ -188,14 +169,15 @@ int main(int argc, char *argv[]){
     
     line = strtok(NULL, delim);
   }
-
+  /*
   Node *aux = levels;
   while(aux){
     printf("%f rule %d", ((Level *)aux -> ptr_value) -> capacity, ((Level *)aux -> ptr_value) -> rule);
     print_list(((Level *)aux -> ptr_value) -> items, item_printer);
     aux = aux -> next;
     }
-
+  */
+		       
   fclose(config.file_out);
   free_nested(levels, destroy_nested);
   free(config.text);
