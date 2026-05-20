@@ -30,6 +30,8 @@ typedef struct {
   double capacity;
   enum Rules rule;
   Node *items;
+  int items_counter;
+  
 } Level;
 
 

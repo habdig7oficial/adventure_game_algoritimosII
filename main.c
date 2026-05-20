@@ -3,16 +3,33 @@
 #include "definitions.h"
 
 
-void cost_benefit(Node *elements){
+Node *slice_after(Node *lst, int len){
+  Node *slice = lst;
+  for(int i = 0; i < len / 2; i++)
+    slice = slice -> next;
+  
+  return slice;
+}
+
+void cost_benefit(Node *elements, int len){
   Node *items = elements;
+
+  printf("LENGTH %d\n", len);
 
   while(items != NULL){
     ((Item *)items -> ptr_value) -> cost_benefit = ((Item *)items -> ptr_value) -> value / ((Item *)items -> ptr_value) -> weight;
 
     printf("Cost Benefit %f = %f / %f\n", ((Item *)items -> ptr_value) -> cost_benefit, ((Item *)items -> ptr_value) -> value, ((Item *)items -> ptr_value) -> weight);
-    
+ 
     items = items -> next;
   }
+
+  
+   printf("\n\n\nComplete: %d", len);
+   print_list(elements, item_printer);
+   printf("\n\n\nAfter: %d", len);
+   print_list(slice_after(elements, len), item_printer);
+   printf("----\n");
 }
 
 double magic_rule(double limit, Level *lv){
@@ -28,13 +45,13 @@ double magic_rule(double limit, Level *lv){
     items = items -> next;
   }
 
-  cost_benefit(lv -> items);
+  cost_benefit(lv -> items, lv -> items_counter);
   
   return 1;
 }
 
 double tech_rule(double limit, Level *lv){
-  cost_benefit(lv -> items);
+  cost_benefit(lv -> items, lv -> items_counter);
 }
 
 double survival_rule(double limit, Level *lv){
@@ -50,12 +67,13 @@ double survival_rule(double limit, Level *lv){
     items = items -> next;
   }
 
-    cost_benefit(lv -> items);
+  print_list(lv -> items, item_printer);
+  cost_benefit(lv -> items, lv -> items_counter);
   
 }
 
 double best_rule(double limit, Level *lv){
-  cost_benefit(lv -> items);
+  cost_benefit(lv -> items, lv -> items_counter);
 }
 
 
@@ -106,6 +124,7 @@ int main(int argc, char *argv[]){
   char *line = strtok(config.text, delim);
 
   Node *levels = NULL;
+
   
   while(line != NULL){
     printf("%s\n", line);
@@ -122,7 +141,7 @@ int main(int argc, char *argv[]){
 	config.rule_arr[((Level *) levels -> ptr_value) -> rule](2, ((Level *) levels -> ptr_value));
       Level *new_lv = (Level *) malloc(sizeof(Level));
       
-      levels = prepend_ptr(levels, (void *)new_lv);
+      levels = prepend_ptr(levels, (void *)new_lv, NULL);
       ((Level *) levels -> ptr_value) -> items = NULL;
     }
     else if(strcmp("REGRA", line) == 0){
@@ -163,12 +182,13 @@ int main(int argc, char *argv[]){
       
       printf("type '%s' |", line);
 
-      ((Level *) levels -> ptr_value) -> items = prepend_ptr(((Level *) levels -> ptr_value) -> items, (void *)new_item);
+      ((Level *) levels -> ptr_value) -> items = prepend_ptr(((Level *) levels -> ptr_value) -> items, (void *)new_item, &((Level *) levels -> ptr_value) -> items_counter);
       
     }
     
     line = strtok(NULL, delim);
   }
+  config.rule_arr[((Level *) levels -> ptr_value) -> rule](2, ((Level *) levels -> ptr_value));
   /*
   Node *aux = levels;
   while(aux){

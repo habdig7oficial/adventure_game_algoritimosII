@@ -21,18 +21,25 @@ Node *new_node(void *value, int size){
   return node;
 }
 
-Node *prepend(Node *head, void *value, int size){
+Node *prepend(Node *head, void *value, int size, int *counter){
   Node *node = new_node(value, size);
 
   node -> next = head;
 
+  if(counter != NULL)
+    (*counter)++;
+
   return node;
 }
 
-Node *prepend_ptr(Node *head, void *value){
+Node *prepend_ptr(Node *head, void *value, int *counter){
   Node *node = (Node *) malloc(sizeof(Node));
   node -> ptr_value = value;
   node -> next = head;
+
+  if(counter != NULL)
+    (*counter)++;
+
 
   return node;
 }
