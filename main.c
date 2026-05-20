@@ -188,13 +188,13 @@ int main(int argc, char *argv[]){
     
     line = strtok(NULL, delim);
   }
-  /*
+
   Node *aux = levels;
   while(aux){
     printf("%f rule %d", ((Level *)aux -> ptr_value) -> capacity, ((Level *)aux -> ptr_value) -> rule);
     print_list(((Level *)aux -> ptr_value) -> items, item_printer);
     aux = aux -> next;
-    }*/
+    }
 
   fclose(config.file_out);
   free_nested(levels, destroy_nested);
