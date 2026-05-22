@@ -21,49 +21,66 @@ Node *slice_before(Node *lst, int len){
   return lst;
 }
 
+
 typedef bool (*comparator)(Node *, Node *);
-Node *merge_sort(Node *lst, int len, comparator c){
-  if(len <= 1)
-    return lst;
-  printf("MERGE SORT: %d \n\n", len);
-  print_list(lst, item_printer);
 
-  Node *right = merge_sort(slice_after(lst, len), len / 2 + len % 2, c);
-  Node *left = merge_sort(lst, len / 2, c);
-  
-  bool res = c(left, right);
-
-
-  
-  printf("cmp: %s %f %f\n", c(left, right)? "right" : "left", ((Item *)left -> ptr_value) -> cost_benefit,  ((Item *)right -> ptr_value) -> cost_benefit);
-  print_list(left, item_printer);
-  printf("right begin-----\n");
-  print_list(right, item_printer);
-  printf("-----\n");
-
-  /*
-  while((i > 0 && left != NULL) && right != NULL){
-    res = c(left, right);
-    if(res && i > 0){
-      final -> next = left;
-      left = left -> next;
-      i--;
+// Bubble Sort using a boolean comparator
+void bubble_sort(Node *head, comparator shouldSwap) {
+    if (head == NULL || head->next == NULL) {
+        return;
     }
-    else{
-      final -> next= right;
-      right = right -> next;
-    }
-    final = final -> next;
-    }*/
-  
-  return lst;
+
+    bool swapped;
+    Node *current;
+    
+    do {
+        swapped = false;
+        current = head;
+
+        while (current->next != NULL) {
+            // If the boolean comparator returns true, the elements are out of order
+            if (shouldSwap(current->ptr_value, current->next->ptr_value)) {
+                
+                // Swap the generic pointers
+                void *temp = current->ptr_value;
+                current->ptr_value = current->next->ptr_value;
+                current->next->ptr_value = temp;
+                
+                swapped = true;
+            }
+            current = current->next;
+        }
+    } while (swapped);
 }
 
 bool cmp(Node *l, Node *r){
   Item *left = (Item *)l -> ptr_value;
   Item *right = (Item *)r -> ptr_value;
 
-  return right -> cost_benefit > left -> cost_benefit;
+  return left -> cost_benefit - right -> cost_benefit;
+}
+
+
+void fill(Node *elements, double limit){
+  double remaining = limit;
+  Node *item = elements;
+  double value = 0;
+  while(remaining - ((Item *)item -> ptr_value) -> weight > 0){
+    remaining -= ((Item *)item -> ptr_value) -> weight;
+    value += ((Item *)item -> ptr_value) -> value;
+
+    printf("\titem: %s total: %f/kg item: %f/kg $%f %f$/kg\n", ((Item *)item -> ptr_value) -> name, remaining, ((Item *)item -> ptr_value) -> weight, value, ((Item *)item -> ptr_value) -> cost_benefit);
+
+    item = item -> next;
+  }
+  if(item != NULL){
+    value += ((Item *)item -> ptr_value) -> value / remaining;
+    remaining -= ((Item *)item -> ptr_value) -> weight * remaining;
+    printf("remaining %f\n", ((Item *)item -> ptr_value) -> weight * remaining);
+    printf("\tlast item: %s %f/kg $%f %f$/kg\n", ((Item *)item -> ptr_value) -> name, remaining, value, ((Item *)item -> ptr_value) -> cost_benefit);
+
+  }
+  
 }
 
 void cost_benefit(Node *elements, int len){
@@ -71,6 +88,8 @@ void cost_benefit(Node *elements, int len){
 
   printf("LENGTH %d\n", len);
 
+  
+  printf("Pre sort:\n");
   while(items != NULL){
     ((Item *)items -> ptr_value) -> cost_benefit = ((Item *)items -> ptr_value) -> value / ((Item *)items -> ptr_value) -> weight;
 
@@ -79,7 +98,18 @@ void cost_benefit(Node *elements, int len){
     items = items -> next;
   }
 
-  merge_sort(elements, len, cmp);
+  bubble_sort(elements, cmp);
+
+  items = elements;
+  printf("Pos sort:\n");
+  while(items != NULL){
+    ((Item *)items -> ptr_value) -> cost_benefit = ((Item *)items -> ptr_value) -> value / ((Item *)items -> ptr_value) -> weight;
+
+    printf("%s Cost Benefit %f = %f / %f\n", ((Item *)items -> ptr_value) -> name, ((Item *)items -> ptr_value) -> cost_benefit, ((Item *)items -> ptr_value) -> value, ((Item *)items -> ptr_value) -> weight);
+ 
+    items = items -> next;
+  }
+
   
   /*
    printf("\n\n\nComplete: %d", len);
@@ -103,6 +133,8 @@ double magic_rule(double limit, Level *lv){
   }
 
   cost_benefit(lv -> items, lv -> items_counter);
+
+  fill(lv -> items, lv -> capacity);
   
   return 1;
 }
@@ -126,11 +158,13 @@ double survival_rule(double limit, Level *lv){
 
   print_list(lv -> items, item_printer);
   cost_benefit(lv -> items, lv -> items_counter);
+  fill(lv -> items, lv -> capacity);
   
 }
 
 double best_rule(double limit, Level *lv){
   cost_benefit(lv -> items, lv -> items_counter);
+  fill(lv -> items, lv -> capacity);
 }
 
 

@@ -65,3 +65,19 @@ void item_printer(Node *node){
       printf("(Name: \"%s\" Weight: %f Value: %f Type: %d)\n", shortcut  -> name, shortcut  -> weight, shortcut  -> value, shortcut  -> type);
     }
 }
+
+
+/*
+    final -> next = (res && i > 0) ? left : right;
+
+    item_printer(left);
+    item_printer(right);
+    
+    final = final -> next;
+    if(res){
+      left = left -> next;
+      i--;
+    }
+    else
+      right = right -> next;
+ */
